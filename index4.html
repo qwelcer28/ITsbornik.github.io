@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сборник для программиста</title>
+  <style>
+    :root {
+      --bg-base: #0b1120;
+      --surface: #131c31;
+      --surface-hover: #1b2844;
+      --border: rgba(148, 184, 235, 0.24);
+      --border-strong: rgba(96, 165, 250, 0.65);
+      --text: #f8fbff;
+      --muted: #b8cae6;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-io: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 85% 55% at 50% -10%, rgba(59, 130, 246, 0.34), transparent 70%),
+        radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.24), transparent 55%),
+        var(--bg-base);
+      overflow-x: hidden;
+      padding-top: 90px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.55s var(--ease-io);
+      overflow: hidden;
+    }
+
+    .bg-video-wrap.visible {
+      opacity: 1;
+    }
+
+    #code-bg-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform: translateZ(0);
+    }
+
+    .bg-video-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 60% at 50% 45%, rgba(15, 27, 56, 0.25) 0%, rgba(11, 17, 32, 0.84) 100%),
+        linear-gradient(180deg, rgba(11, 17, 32, 0.72) 0%, rgba(11, 17, 32, 0.35) 50%, rgba(11, 17, 32, 0.88) 100%);
+    }
+
+    .card-surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
+      transition:
+        border-color 0.28s var(--ease-io),
+        background 0.28s var(--ease-io),
+        box-shadow 0.32s var(--ease-out),
+        transform 0.32s var(--ease-out);
+    }
+
+    .btn-accent {
+      background: linear-gradient(180deg, #4f94ff 0%, #2563eb 100%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.38);
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(180deg, #68a5ff 0%, #3b82f6 100%);
+      border-color: #93c5fd;
+      box-shadow: 0 16px 34px rgba(59, 130, 246, 0.52);
+      transform: translate3d(0, -2px, 0);
+    }
+
+    .hero-transparent {
+      background: rgba(37, 99, 235, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: none;
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.32);
+      transition:
+        background 0.28s var(--ease-io),
+        box-shadow 0.34s var(--ease-out),
+        transform 0.34s var(--ease-out);
+    }
+
+    .hero-transparent:hover {
+      background: rgba(59, 130, 246, 0.25);
+      box-shadow: 0 18px 40px rgba(37, 99, 235, 0.38);
+      transform: translate3d(0, -2px, 0);
+    }
+
+    .topbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      width: min(1060px, calc(100% - 28px));
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 16px;
+    }
+
+    .brand-link,
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        color 0.22s var(--ease-io),
+        background 0.26s var(--ease-out),
+        border-color 0.26s var(--ease-out),
+        transform 0.24s var(--ease-out);
+    }
+
+    .brand-link {
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 9px 14px;
+    }
+
+    .brand-link:hover,
+    .nav-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .brand-link:active,
+    .nav-tab:active {
+      transform: translate3d(0, 0, 0) scale(0.98);
+    }
+
+    .nav-tab.active {
+      color: var(--text);
+      background: rgba(59, 130, 246, 0.28);
+      border-color: var(--border-strong);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      width: min(920px, calc(100% - 32px));
+      min-height: calc(100vh - 118px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 0 64px;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenIn 0.44s var(--ease-out) both;
+    }
+
+    @keyframes screenIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .hero-block {
+      min-height: calc(100vh - 165px);
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .hero-block > * {
+      animation: staggerUp 0.65s var(--ease-out) both;
+    }
+    .hero-block > *:nth-child(1) { animation-delay: 0.04s; }
+    .hero-block > *:nth-child(2) { animation-delay: 0.11s; }
+    .hero-block > *:nth-child(3) { animation-delay: 0.18s; }
+    .hero-block > *:nth-child(4) { animation-delay: 0.25s; }
+    .hero-block > *:nth-child(5) { animation-delay: 0.32s; }
+
+    @keyframes staggerUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .hero-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #93c5fd;
+      box-shadow: 0 0 12px #60a5fa;
+      animation: dotPulse 2.6s var(--ease-io) infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+
+    .hero-title {
+      padding: 26px 42px;
+      border-radius: 24px;
+      font-size: clamp(1.9rem, 4.6vw, 3.35rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      text-shadow: 0 2px 18px rgba(2, 6, 23, 0.7);
+    }
+
+    .hero-subtitle {
+      max-width: 540px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: -4px;
+    }
+
+    .hero-badge {
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .hero-badge:hover {
+      transform: translate3d(0, -2px, 0);
+      border-color: rgba(147, 197, 253, 0.48);
+    }
+
+    .faq-section {
+      width: 100%;
+      max-width: 760px;
+      margin: 36px auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .faq-title {
+      font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 16px rgba(2, 6, 23, 0.7);
+    }
+
+    .faq-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .faq-item {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 18px 22px;
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .faq-chevron {
+      font-size: 0.95rem;
+      color: var(--muted);
+      transition: transform 0.36s var(--ease-out), color 0.24s var(--ease-io);
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+      color: #bfdbfe;
+    }
+
+    .faq-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s var(--ease-out);
+    }
+
+    .faq-item.open .faq-collapse {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-collapse-inner {
+      overflow: hidden;
+    }
+
+    .faq-answer {
+      padding: 14px 22px 18px;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--muted);
+      border-top: 1px solid rgba(148, 184, 235, 0.14);
+      opacity: 0;
+      transform: translate3d(0, -6px, 0);
+      transition: opacity 0.28s var(--ease-io) 0.06s, transform 0.36s var(--ease-out) 0.04s;
+    }
+
+    .faq-item.open .faq-answer {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .languages-panel {
+      width: 100%;
+      max-width: 920px;
+      padding: 34px 28px 36px;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .lang-columns {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      text-align: left;
+    }
+
+    .lang-column {
+      background: rgba(24, 36, 62, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.35);
+      transition:
+        border-color 0.24s var(--ease-io),
+        background 0.24s var(--ease-io),
+        transform 0.3s var(--ease-out),
+        box-shadow 0.3s var(--ease-out);
+    }
+
+    .lang-column:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      transform: translate3d(0, -3px, 0);
+      box-shadow: 0 18px 34px rgba(37, 99, 235, 0.24);
+    }
+
+    .lang-column-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #bfdbfe;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 184, 235, 0.18);
+    }
+
+    .lang-column-text {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    button {
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      border: none;
+      padding: 16px 42px;
+      font-size: 1.06rem;
+      font-weight: 600;
+      border-radius: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-primary:active {
+      transform: translate3d(0, 1px, 0) scale(0.985);
+    }
+
+    .panel-card,
+    .download-card {
+      width: 100%;
+      max-width: 640px;
+      padding: 34px 30px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .download-card {
+      max-width: 580px;
+      padding: 38px 32px;
+    }
+
+    .menu-title {
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .options-grid {
+      width: 100%;
+      max-width: 500px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .option-btn {
+      padding: 15px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #18243e;
+      transition:
+        background 0.24s var(--ease-io),
+        border-color 0.24s var(--ease-io),
+        transform 0.28s var(--ease-out);
+    }
+
+    .option-btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(147, 197, 253, 0.52);
+      transform: translate3d(0, -2px, 0);
+    }
+
+    .option-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.98);
+    }
+
+    .option-btn.selected {
+      background: rgba(59, 130, 246, 0.34);
+      border-color: #93c5fd;
+    }
+
+    .feedback {
+      min-height: 26px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #e0f2fe;
+      transition: opacity 0.24s var(--ease-io);
+    }
+
+    .download-warning {
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .emoji-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .flying-emoji {
+      position: fixed;
+      bottom: -56px;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      line-height: 1;
+      will-change: transform, opacity;
+      animation: emojiFly var(--dur, 2.5s) var(--ease-out) forwards;
+    }
+
+    @keyframes emojiFly {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+      }
+      14% {
+        opacity: 1;
+      }
+      55% {
+        transform: translate3d(calc(var(--drift-x, 0px) * 0.62), calc(-56vh), 0) rotate(calc(var(--rot, 28deg) * 0.55)) scale(1.08);
+      }
+      84% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--drift-x, 0px), calc(-100vh - 110px), 0) rotate(var(--rot, 28deg)) scale(1.12);
+      }
+    }
+
+    .cups-panel {
+      width: 100%;
+      max-width: 720px;
+      padding: 34px 28px 36px;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .cups-stage {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      height: 215px;
+    }
+
+    .cup-slot {
+      position: absolute;
+      top: 26px;
+      left: 0;
+      width: 156px;
+      height: 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transform: translate3d(var(--slot-x, 10px), var(--hop-y, 0px), 0);
+      transition: transform 0.52s var(--ease-out);
+      will-change: transform;
+      user-select: none;
+    }
+
+    .cup-slot[data-pos="0"] { --slot-x: 10px; }
+    .cup-slot[data-pos="1"] { --slot-x: 202px; }
+    .cup-slot[data-pos="2"] { --slot-x: 394px; }
+
+    .cup-slot.hopping {
+      --hop-y: -14px;
+    }
+
+    .cup-shadow {
+      position: absolute;
+      bottom: 6px;
+      width: 112px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(2, 6, 23, 0.72) 0%, transparent 72%);
+      filter: blur(4px);
+      transition: transform 0.42s var(--ease-out), opacity 0.35s var(--ease-io);
+    }
+
+    .cup-body {
+      position: relative;
+      z-index: 2;
+      width: 116px;
+      height: 134px;
+      clip-path: polygon(11% 0%, 89% 0%, 100% 100%, 0% 100%);
+      border-radius: 8px 8px 16px 16px;
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 65%, #1d4ed8 100%);
+      border-top: 3px solid #bfdbfe;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.55);
+      transition: transform 0.46s var(--ease-out);
+      will-change: transform;
+    }
+
+    .cup-slot.lifted .cup-body {
+      transform: translate3d(0, -74px, 0) rotate(-2deg);
+    }
+
+    .cup-slot.lifted .cup-shadow {
+      transform: scale(0.75);
+      opacity: 0.45;
+    }
+
+    .cup-reveal {
+      position: absolute;
+      bottom: 18px;
+      z-index: 1;
+      width: 170px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(2, 6, 23, 0.9);
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.3s var(--ease-io) 0.1s, transform 0.38s var(--ease-out) 0.08s;
+      pointer-events: none;
+    }
+
+    .cup-slot.lifted .cup-reveal {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .btn-secondary {
+      padding: 11px 22px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #1c2b4a;
+      transition:
+        background 0.22s var(--ease-io),
+        border-color 0.22s var(--ease-io),
+        transform 0.26s var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background: #263a63;
+      border-color: rgba(147, 197, 253, 0.55);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    @media (max-width: 900px) {
+      .lang-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { flex-wrap: wrap; justify-content: center; }
+      .nav-tabs { flex-wrap: wrap; justify-content: center; }
+      .lang-columns { grid-template-columns: 1fr; }
+      .options-grid { grid-template-columns: 1fr; }
+      .cups-stage { max-width: 320px; height: 192px; }
+      .cup-slot { width: 98px; }
+      .cup-slot[data-pos="0"] { --slot-x: 4px; }
+      .cup-slot[data-pos="1"] { --slot-x: 111px; }
+      .cup-slot[data-pos="2"] { --slot-x: 218px; }
+      .cup-body { width: 84px; height: 110px; }
+      .cup-reveal { width: 128px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="emoji-layer" class="emoji-layer" aria-hidden="true"></div>
+
+  <div id="bg-video-wrap" class="bg-video-wrap visible" aria-hidden="true">
+    <canvas id="code-bg-canvas"></canvas>
+    <div class="bg-video-vignette"></div>
+  </div>
+
+  <header class="topbar card-surface">
+    <button id="btn-brand-home" class="brand-link" type="button">
+      Сборник для программистов
+    </button>
+
+    <nav class="nav-tabs" aria-label="Навигация">
+      <button id="tab-languages" class="nav-tab" type="button">Подробнее о языках</button>
+      <button id="tab-my-page" class="nav-tab" type="button">Моя страничка</button>
+      <button id="tab-download" class="nav-tab" type="button">Скачать</button>
+    </nav>
+  </header>
+
+  <main class="app">
+    <section id="screen-home" class="screen active">
+      <div class="hero-block">
+        <div class="hero-pill card-surface">
+          <span class="hero-dot"></span>
+          <span>Среды разработки · Языки · Быстрый старт</span>
+        </div>
+
+        <h1 class="hero-title hero-transparent">Сборник для программиста</h1>
+
+        <p class="hero-subtitle">
+          Быстрый выбор языка и среды программирования
+        </p>
+
+        <div class="hero-badges">
+          <span class="hero-badge card-surface">VS Code & JetBrains</span>
+          <span class="hero-badge card-surface">Python · Go · Java</span>
+          <span class="hero-badge card-surface">Быстрый старт</span>
+        </div>
+
+        <button id="btn-continue" class="btn-primary hero-transparent" type="button">
+          Продолжить!
+        </button>
+      </div>
+
+      <section class="faq-section" aria-label="Частые вопросы">
+        <h2 class="faq-title">Частые вопросы</h2>
+
+        <div class="faq-list">
+          <div class="faq-item hero-transparent">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>Это безопасно?</span>
+              <span class="faq-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="faq-collapse">
+              <div class="faq-collapse-inner">
+                <p class="faq-answer">Для меня - да.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item hero-transparent">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>Сайт нейрослоп?</span>
+              <span class="faq-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="faq-collapse">
+              <div class="faq-collapse-inner">
+                <p class="faq-answer">Для меня - да.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="screen-languages" class="screen">
+      <div class="languages-panel card-surface">
+        <h2 class="menu-title">Подробнее о языках</h2>
+        <div class="lang-columns">
+          <article class="lang-column">
+            <h3 class="lang-column-title">Python</h3>
+            <p class="lang-column-text">Удобный, легкий, много библиотек , но ооочень медленный</p>
+          </article>
+          <article class="lang-column">
+            <h3 class="lang-column-title">Go</h3>
+            <p class="lang-column-text">Хорошая замена питону, чуть сложнее и меньше библиотек, но быстрее в разы</p>
+          </article>
+          <article class="lang-column">
+            <h3 class="lang-column-title">Java</h3>
+            <p class="lang-column-text">В основном для андроид приложений, быстрый и сложный</p>
+          </article>
+          <article class="lang-column">
+            <h3 class="lang-column-title">Кумир</h3>
+            <p class="lang-column-text">Очень сложный, самый востребованный в мире язык программирования. На нем написаны все программы. Советую его 100 процентов к изучению лучшая замена C++ и всем подобным языкам.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-ide" class="screen">
+      <div class="panel-card card-surface">
+        <h2 class="menu-title">Где вы будете кодить?</h2>
+        <div class="options-grid">
+          <button id="btn-vscode" class="option-btn" type="button">Visual Studio Code</button>
+          <button id="btn-jetbrains" class="option-btn" type="button">JetBrains</button>
+        </div>
+        <div id="ide-feedback" class="feedback" aria-live="polite"></div>
+        <button id="btn-next" class="btn-primary hero-transparent" type="button">
+          Далее
+        </button>
+      </div>
+    </section>
+
+    <section id="screen-lang" class="screen">
+      <div class="panel-card card-surface">
+        <h2 class="menu-title">Выберите язык программирования</h2>
+        <div class="options-grid">
+          <button id="btn-python" class="option-btn" type="button">Python</button>
+          <button id="btn-golang" class="option-btn" type="button">Golang</button>
+          <button id="btn-java" class="option-btn" type="button">Java</button>
+          <button id="btn-kumir" class="option-btn" type="button">Кумир</button>
+        </div>
+        <div id="lang-feedback" class="feedback" aria-live="polite"></div>
+        <button id="btn-finish" class="btn-primary hero-transparent" type="button">
+          Завершить
+        </button>
+      </div>
+    </section>
+
+    <section id="screen-my-page" class="screen">
+      <div class="cups-panel card-surface">
+        <h2 class="menu-title">Найди мою страничку</h2>
+        <div id="cups-stage" class="cups-stage">
+          <button class="cup-slot" data-id="0" data-pos="0" type="button" aria-label="Стаканчик 1">
+            <span class="cup-reveal">Вы и так на ней...</span>
+            <span class="cup-body"></span>
+            <span class="cup-shadow"></span>
+          </button>
+          <button class="cup-slot" data-id="1" data-pos="1" type="button" aria-label="Стаканчик 2">
+            <span class="cup-reveal">Вы и так на ней...</span>
+            <span class="cup-body"></span>
+            <span class="cup-shadow"></span>
+          </button>
+          <button class="cup-slot" data-id="2" data-pos="2" type="button" aria-label="Стаканчик 3">
+            <span class="cup-reveal">Вы и так на ней...</span>
+            <span class="cup-body"></span>
+            <span class="cup-shadow"></span>
+          </button>
+        </div>
+        <div id="cups-status" class="feedback" aria-live="polite">Стаканчики перемешиваются...</div>
+        <button id="btn-shuffle-again" class="btn-secondary" type="button">Перемешать снова</button>
+      </div>
+    </section>
+
+    <section id="screen-download" class="screen">
+      <div class="download-card card-surface">
+        <p class="download-warning">с таких сайтов не советую ничего скачивать</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const screens = {
+      home: document.getElementById("screen-home"),
+      languages: document.getElementById("screen-languages"),
+      ide: document.getElementById("screen-ide"),
+      lang: document.getElementById("screen-lang"),
+      "my-page": document.getElementById("screen-my-page"),
+      download: document.getElementById("screen-download"),
+    };
+
+    const bgVideoWrap = document.getElementById("bg-video-wrap");
+    const tabLanguages = document.getElementById("tab-languages");
+    const tabMyPage = document.getElementById("tab-my-page");
+    const tabDownload = document.getElementById("tab-download");
+    const ideFeedback = document.getElementById("ide-feedback");
+    const langFeedback = document.getElementById("lang-feedback");
+    let currentScreen = "home";
+
+    const codeBgController = (() => {
+      const canvas = document.getElementById("code-bg-canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const lines = [
+        "Привет",
+        "Это типо задний крутой фон, типо крутое программирование",
+        "Зачем вы это читаете?",
+        "Да, это нейрослоп сайт",
+        "Пока вы это читали - ничего не случилось",
+        "// строка 06: компиляция воздуха в 60 FPS",
+        "const status = 'всё ещё ничего не случилось';",
+        "ичооооо",
+        "hello world('print')",
+        "ну так рил можно записать",
+        "и что вы читаете?",
+        "print('Кумир топ')",
+        "Я кстати навайбкодил сайт, но вы не дочитаете",
+        "Скачать кумир с вирусами платно",
+        "Ну да это нейрослоп сайт",
+        "Тут 0 моих строчек",
+        "Ладно все дальше не пойдет текст",
+        "Без шуток сайт писал дипсик",
+        "ахыхвхаыхвхахы",
+        "Ладно, я здесь написал <body>",
+        "Да, это все что я написал сам",
+        "Ладно все, надо сайт смотреть",
+        "Если ты дочитал сюда — респект",
+        "ВАЙБКОДИНГ ИМБА",
+        "Все, дальше не пойдет текст",
+        "DeepSeek API - Спасибо за сайт"
+      ];
+      const fullText = lines.join("\n");
+
+      let rafId = 0;
+      let lastTime = 0;
+      let charIndex = 0;
+      let scrollOffset = 0;
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = 1;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.max(1, Math.round(width * dpr));
+        canvas.height = Math.max(1, Math.round(height * dpr));
+      }
+
+      function render(now) {
+        if (currentScreen !== "home" || document.visibilityState !== "visible") {
+          rafId = 0;
+          return;
+        }
+
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
+        lastTime = now;
+
+        charIndex += dt * 44;
+        if (charIndex > fullText.length + 120) {
+          charIndex = 0;
+          scrollOffset = 0;
+        }
+
+        const visibleLines = fullText.slice(0, Math.floor(charIndex)).split("\n");
+        const targetScroll = Math.max(0, visibleLines.length - 16);
+        scrollOffset += (targetScroll - scrollOffset) * Math.min(1, dt * 4.5);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#0e172a";
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.font = '500 20px "JetBrains Mono", "Fira Code", Consolas, monospace';
+        const lineHeight = 34;
+
+        for (let i = 0; i < visibleLines.length; i++) {
+          const y = 76 + (i - scrollOffset) * lineHeight;
+          if (y < -40 || y > height + 40) continue;
+
+          const line = visibleLines[i];
+          ctx.fillStyle = "rgba(147, 197, 253, 0.42)";
+          ctx.fillText(String(i + 1).padStart(2, "0"), 48, y);
+
+          ctx.fillStyle = /import|export|async|const|let|return/.test(line)
+            ? "rgba(125, 211, 252, 0.92)"
+            : "rgba(241, 245, 249, 0.78)";
+          ctx.fillText(line, 98, y);
+        }
+
+        rafId = requestAnimationFrame(render);
+      }
+
+      function sync() {
+        if (currentScreen === "home" && document.visibilityState === "visible" && !rafId) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(render);
+        }
+      }
+
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      document.addEventListener("visibilitychange", sync);
+      sync();
+
+      return { sync };
+    })();
+
+    document.querySelectorAll(".faq-trigger").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        const item = trigger.closest(".faq-item");
+        const isOpen = item.classList.toggle("open");
+        trigger.setAttribute("aria-expanded", String(isOpen));
+      });
+    });
+
+    const emojiLayer = document.getElementById("emoji-layer");
+    const laughingEmojis = ["😂", "🤣", "😹", "😆"];
+    let emojiStopTimer = null;
+    let emojiSpawnTimer = null;
+    const MAX_EMOJIS = 28;
+
+    function spawnLaughEmoji() {
+      if (document.visibilityState !== "visible") return;
+      if (emojiLayer.childElementCount >= MAX_EMOJIS) {
+        emojiLayer.firstElementChild?.remove();
+      }
+      const el = document.createElement("span");
+      el.className = "flying-emoji";
+      el.textContent = laughingEmojis[(Math.random() * laughingEmojis.length) | 0];
+      el.style.left = `${Math.random() * 94 + 2}vw`;
+      el.style.setProperty("--drift-x", `${(Math.random() - 0.5) * 190}px`);
+      el.style.setProperty("--rot", `${(Math.random() - 0.5) * 95}deg`);
+      el.style.setProperty("--dur", `${2.1 + Math.random() * 1.1}s`);
+      emojiLayer.appendChild(el);
+      el.addEventListener("animationend", () => el.remove(), { once: true });
+    }
+
+    function burstLaughEmojis() {
+      clearTimeout(emojiStopTimer);
+      clearInterval(emojiSpawnTimer);
+
+      for (let i = 0; i < 10; i++) {
+        setTimeout(spawnLaughEmoji, i * 60);
+      }
+
+      emojiSpawnTimer = setInterval(spawnLaughEmoji, 150);
+      emojiStopTimer = setTimeout(() => clearInterval(emojiSpawnTimer), 2200);
+    }
+
+    function showScreen(name) {
+      currentScreen = name;
+      Object.values(screens).forEach((el) => el.classList.remove("active"));
+      screens[name].classList.add("active");
+
+      bgVideoWrap.classList.toggle("visible", name === "home");
+      tabLanguages.classList.toggle("active", name === "languages");
+      tabMyPage.classList.toggle("active", name === "my-page");
+      tabDownload.classList.toggle("active", name === "download");
+      codeBgController.sync();
+    }
+
+    function markSelected(containerSelector, activeBtn) {
+      document.querySelectorAll(`${containerSelector} .option-btn`).forEach((btn) => {
+        btn.classList.remove("selected");
+      });
+      activeBtn.classList.add("selected");
+    }
+
+    function goHome() {
+      document.querySelectorAll(".option-btn").forEach((btn) => btn.classList.remove("selected"));
+      ideFeedback.textContent = "";
+      langFeedback.textContent = "";
+      showScreen("home");
+    }
+
+    document.getElementById("btn-brand-home").addEventListener("click", goHome);
+    document.getElementById("btn-finish").addEventListener("click", goHome);
+
+    document.getElementById("btn-continue").addEventListener("click", () => {
+      ideFeedback.textContent = "";
+      showScreen("ide");
+    });
+
+    const btnVscode = document.getElementById("btn-vscode");
+    const btnJetbrains = document.getElementById("btn-jetbrains");
+
+    btnVscode.addEventListener("click", () => {
+      markSelected("#screen-ide", btnVscode);
+      window.location.href = "https://code.visualstudio.com/";
+    });
+
+    btnJetbrains.addEventListener("click", () => {
+      markSelected("#screen-ide", btnJetbrains);
+      ideFeedback.textContent = "Зачем, если есть бесплатный VsCode?😂";
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      langFeedback.textContent = "";
+      showScreen("lang");
+    });
+
+    const btnPython = document.getElementById("btn-python");
+    const btnGolang = document.getElementById("btn-golang");
+    const btnJava = document.getElementById("btn-java");
+    const btnKumir = document.getElementById("btn-kumir");
+
+    btnPython.addEventListener("click", () => {
+      markSelected("#screen-lang", btnPython);
+      window.location.href = "https://www.python.org/";
+    });
+
+    btnGolang.addEventListener("click", () => {
+      markSelected("#screen-lang", btnGolang);
+      window.location.href = "https://go.dev/";
+    });
+
+    btnJava.addEventListener("click", () => {
+      markSelected("#screen-lang", btnJava);
+      window.location.href = "https://www.java.com/ru/";
+    });
+
+    btnKumir.addEventListener("click", () => {
+      markSelected("#screen-lang", btnKumir);
+      langFeedback.textContent = "Лучше изучай питон хотя бы...";
+      burstLaughEmojis();
+    });
+
+    tabLanguages.addEventListener("click", () => showScreen("languages"));
+    tabDownload.addEventListener("click", () => showScreen("download"));
+
+    const cupSlots = Array.from(document.querySelectorAll(".cup-slot"));
+    const cupsStatus = document.getElementById("cups-status");
+    const btnShuffleAgain = document.getElementById("btn-shuffle-again");
+
+    let isShuffling = false;
+    let shuffleTimers = [];
+
+    function clearShuffleTimers() {
+      shuffleTimers.forEach((id) => clearTimeout(id));
+      shuffleTimers = [];
+    }
+
+    function applyPositions(positions) {
+      for (let idx = 0; idx < cupSlots.length; idx++) {
+        cupSlots[idx].dataset.pos = String(positions[idx]);
+      }
+    }
+
+    function startShuffle() {
+      clearShuffleTimers();
+      isShuffling = true;
+      cupSlots.forEach((slot) => {
+        slot.classList.remove("lifted", "hopping");
+      });
+      cupsStatus.textContent = "Стаканчики перемешиваются...";
+
+      const positions = [0, 1, 2];
+      const totalSteps = 7;
+      const stepInterval = 580;
+
+      for (let step = 0; step < totalSteps; step++) {
+        const startAt = 240 + step * stepInterval;
+
+        shuffleTimers.push(setTimeout(() => {
+          const i = (Math.random() * 3) | 0;
+          const j = (i + 1 + ((Math.random() * 2) | 0)) % 3;
+
+          cupSlots[i].classList.add("hopping");
+          cupSlots[j].classList.add("hopping");
+
+          [positions[i], positions[j]] = [positions[j], positions[i]];
+          applyPositions(positions);
+
+          shuffleTimers.push(setTimeout(() => {
+            cupSlots[i].classList.remove("hopping");
+            cupSlots[j].classList.remove("hopping");
+          }, 260));
+        }, startAt));
+      }
+
+      shuffleTimers.push(setTimeout(() => {
+        isShuffling = false;
+        cupsStatus.textContent = "Кликните на любой стаканчик";
+      }, 240 + totalSteps * stepInterval + 140));
+    }
+
+    tabMyPage.addEventListener("click", () => {
+      showScreen("my-page");
+      startShuffle();
+    });
+
+    btnShuffleAgain.addEventListener("click", startShuffle);
+
+    cupSlots.forEach((slot) => {
+      slot.addEventListener("click", () => {
+        if (isShuffling) return;
+        slot.classList.toggle("lifted");
+        cupsStatus.textContent = slot.classList.contains("lifted")
+          ? "Вы и так на ней..."
+          : "Кликните на любой стаканчик";
+      });
+    });
+  </script>
+</body>
+</html>
